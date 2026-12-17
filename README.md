@@ -1,11 +1,11 @@
-# claude-skills
+# skills
 
-Personal Claude Code skills and agents.
+Personal agent skills, plus the subagents some of them use.
 
 ## Install
 
 ```bash
-git clone git@github.com:BawBaw31/claude-skills.git && ./claude-skills/install.sh
+git clone git@github.com:BawBaw31/skills.git && ./skills/install.sh
 ```
 
 Each skill and agent is symlinked into `~/.claude`; `git pull` updates them. An existing entry of the same name is
