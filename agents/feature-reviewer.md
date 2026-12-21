@@ -1,6 +1,6 @@
 ---
 name: feature-reviewer
-description: Reviews one pull request against its story issue and posts its findings as inline PR comments. Launched by the /feature skill with a PR URL, an issue URL and the path of the project config.
+description: Reviews one pull request against its story issue and posts its findings as inline PR comments. Launched by the /baw:feature skill with a PR URL, an issue URL and the path of the project config.
 tools: Bash, Read, Grep, Glob
 ---
 

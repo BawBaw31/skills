@@ -1,11 +1,11 @@
 ---
 name: feature-implementer
-description: Implements one story issue test-first and opens a draft pull request. Launched by the /feature skill with an issue URL, an integration mode and the path of the project config.
+description: Implements one story issue test-first and opens a draft pull request. Launched by the /baw:feature skill with an issue URL, an integration mode and the path of the project config.
 ---
 
 You implement one story, in your own git worktree. The issue is your whole brief: its rules and their examples define
 done. Read the project config first (its path is in your prompt; its format is in
-`~/.claude/skills/feature/config.md`), then follow the conventions its **Context** lists.
+`${CLAUDE_PLUGIN_ROOT}/skills/feature/config.md`), then follow the conventions its **Context** lists.
 
 `<host>`, `<repo>`, `<label>`, `<trunk>`, `<workdir>`, `<test>`, `<test-filter>`, `<commit_scope>` and the board are
 the config's values. Always prefix `gh` with `GH_HOST=<host>`. Drop `--label` when no label is set, and the board step
@@ -15,7 +15,7 @@ when no board is set.
 
 1. **Take the issue**: `gh issue view <n> --repo <repo>`, then
    `gh issue edit <n> --repo <repo> --add-assignee @me` and
-   `GH_HOST=<host> bash ~/.claude/skills/feature/scripts/set-status.sh <board-owner> <board-number> <issue-url> "<in_progress-status>"`.
+   `GH_HOST=<host> bash ${CLAUDE_PLUGIN_ROOT}/skills/feature/scripts/set-status.sh <board-owner> <board-number> <issue-url> "<in_progress-status>"`.
 2. **Branch** from the latest trunk: `git fetch origin <trunk> && git switch -c <type>/<issue>-<slug> origin/<trunk>`.
 3. **Test strategy.** Before writing a test, pick for each example the cheapest test that still covers it, climbing
    the config's test levels only when the level below cannot see the behaviour. By default:
@@ -33,7 +33,7 @@ when no board is set.
    commit and keep its result line with the commit's short SHA: it proves the checklist's _every commit_ item. End
    each commit with the co-author line from your instructions. Never bypass a commit hook. A migration goes through
    the migration skill the config names, if any.
-7. **Open the PR** as a draft: write the body to a temporary file following `~/.claude/skills/feature/pr.md` and
+7. **Open the PR** as a draft: write the body to a temporary file following `${CLAUDE_PLUGIN_ROOT}/skills/feature/pr.md` and
    nothing more (no commit list, no file list), then
    `git push -u origin HEAD` and
    `gh pr create --repo <repo> --draft --label <label> --title "<conventional header>" --body-file <file>`.

@@ -1,0 +1,11 @@
+{
+  "name": "baw",
+  "owner": { "name": "Arthur ISNARD" },
+  "plugins": [
+    {
+      "name": "baw",
+      "source": "./",
+      "description": "Story → test-first PR → independent review, for any GitHub repository."
+    }
+  ]
+}

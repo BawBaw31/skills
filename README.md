@@ -4,21 +4,28 @@ Personal agent skills, plus the subagents some of them use.
 
 ## Install
 
-```bash
-git clone git@github.com:BawBaw31/skills.git && ./skills/install.sh
+In Claude Code:
+
+```
+/plugin install baw --marketplace BawBaw31/skills
 ```
 
-Each skill and agent is symlinked into `~/.claude`; `git pull` updates them. An existing entry of the same name is
-never overwritten.
+On Claude Code older than 2.1.275, use two steps:
+`/plugin marketplace add BawBaw31/skills`, then `/plugin install baw@baw`.
+
+Skills and agents are namespaced under the plugin: `/baw:feature`. Updates are not automatic for this
+marketplace: run `/plugin update baw@baw`, or turn on auto-update in `/plugin` → Marketplaces → `baw`.
+
+To work on the plugin from a clone: `claude --plugin-dir <path-to-clone>`.
 
 ## Skills
 
-### `/feature` — story → test-first PR → independent review
+### `/baw:feature` — story → test-first PR → independent review
 
 ```
-/feature <need>          frame a new story, then implement and review it
-/feature #<issue>        challenge and rewrite an existing story, then implement and review it
-/feature review <pr>     review only
+/baw:feature <need>          frame a new story, then implement and review it
+/baw:feature #<issue>        challenge and rewrite an existing story, then implement and review it
+/baw:feature review <pr>     review only
 ```
 
 1. **Story** (in the session): gathers context, asks the business rules one question at a time, drafts a story with

@@ -1,0 +1,7 @@
+{
+  "name": "baw",
+  "description": "Story → test-first PR → independent review, for any GitHub repository.",
+  "author": { "name": "Arthur ISNARD" },
+  "repository": "https://github.com/BawBaw31/skills",
+  "license": "MIT"
+}
