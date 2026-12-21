@@ -13,8 +13,11 @@ In Claude Code:
 On Claude Code older than 2.1.275, use two steps:
 `/plugin marketplace add BawBaw31/skills`, then `/plugin install baw@baw`.
 
-Skills and agents are namespaced under the plugin: `/baw:feature`. Updates are not automatic for this
-marketplace: run `/plugin update baw@baw`, or turn on auto-update in `/plugin` → Marketplaces → `baw`.
+Skills and agents are namespaced under the plugin: `/baw:feature`.
+
+**Turn on auto-update** (recommended): `/plugin` → Marketplaces → `baw` → enable auto-update. Third-party
+marketplaces are off by default, and every commit on `main` is a new version. Without it, run
+`/plugin update baw@baw` to update.
 
 To work on the plugin from a clone: `claude --plugin-dir <path-to-clone>`.
 
