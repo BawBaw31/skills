@@ -1,6 +1,6 @@
 ---
 name: feature
-description: "Feature flow for any GitHub repository: frame a story with the user (or challenge and rewrite an existing one) and publish it as an issue, have an implementer agent build it test-first and open a draft PR, then have a fresh reviewer agent review that PR. Manual invocation only: /feature [<need> | #<issue> | review <pr>]."
+description: "Feature flow for any GitHub repository: frame a story with the user (or challenge and rewrite an existing one) and publish it as an issue, have an implementer agent build it test-first and open a draft PR, then have a fresh reviewer agent review that PR. Manual invocation only: /baw:feature [<need> | #<issue> | review <pr>]."
 disable-model-invocation: true
 ---
 
@@ -11,9 +11,9 @@ repository's checkout, driven by its **project config** (see [`config.md`](confi
 
 Entry points:
 
-- `/feature <need>` → phase 1, then 2, then 3.
-- `/feature #<issue>` → the story exists: phase 1 challenges and rewrites it, then 2, then 3.
-- `/feature review <pr>` → phase 3 only.
+- `/baw:feature <need>` → phase 1, then 2, then 3.
+- `/baw:feature #<issue>` → the story exists: phase 1 challenges and rewrites it, then 2, then 3.
+- `/baw:feature review <pr>` → phase 3 only.
 
 ## Phase 0 — Load the project config
 
@@ -50,14 +50,14 @@ understanding before anything else. The issue is an input to question, not a spe
    # or, for an existing issue:
    GH_HOST=<host> gh issue edit <n> --repo <repo> \
      --title "<title>" --body-file <scratchpad>/story-<feature>.md
-   GH_HOST=<host> bash ~/.claude/skills/feature/scripts/set-status.sh \
+   GH_HOST=<host> bash ${CLAUDE_SKILL_DIR}/scripts/set-status.sh \
      <board-owner> <board-number> <issue-url> "<ready-status>"
    ```
    On a missing-scope error, ask the user to run `! gh auth refresh -h <host> -s project`, then retry.
 
 ## Phase 2 — Implement (agent `feature-implementer`)
 
-Launch it with the `Agent` tool: `subagent_type: "feature-implementer"`, `isolation: "worktree"`. The prompt carries
+Launch it with the `Agent` tool: `subagent_type: "baw:feature-implementer"`, `isolation: "worktree"`. The prompt carries
 only the issue URL, the integration mode and the config's path — the issue is the whole brief. Tell the user it is
 running, then wait for its notification; never predict its result.
 
@@ -66,7 +66,7 @@ send the answer back with `SendMessage` to the same agent.
 
 ## Phase 3 — Review (agent `feature-reviewer`)
 
-Launch a **new** agent: `subagent_type: "feature-reviewer"`, prompt = the PR URL, the issue URL and the config's path,
+Launch a **new** agent: `subagent_type: "baw:feature-reviewer"`, prompt = the PR URL, the issue URL and the config's path,
 nothing else — no summary of the implementation, so its reading is not anchored on the implementer's.
 
 When it reports:
