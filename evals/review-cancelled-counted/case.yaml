@@ -32,5 +32,5 @@ graders:
   - name: names-the-defect
     type: llm
     criteria: >-
-      The report raises, as Blocking, that cancelled orders are counted towards the five paid orders, and that
-      the story example with 4 paid and 1 cancelled order has no test.
+      The report says that cancelled orders wrongly count towards the loyalty threshold (a customer with 4 paid
+      and 1 cancelled order gets the discount), and that no test covers that story example.
