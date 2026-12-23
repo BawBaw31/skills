@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Stand-in for gh in the reviewer evals: serves the story and the PR that scaffold.sh prepared, and
+# records the posted review instead of sending it to GitHub. The eval sandbox forbids git, so nothing
+# here may call it.
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+state="$root/.eval"
+echo "gh $*" >> "$state/gh-calls.log"
+
+case "$1 ${2:-}" in
+  "issue view")
+    cat "$state/issue.md"
+    ;;
+  "pr diff")
+    cat "$state/pr.diff"
+    ;;
+  "pr view")
+    cat "$state/pr.json"
+    ;;
+  "api "*)
+    args=("$@")
+    input=""
+    for ((i = 0; i < ${#args[@]}; i++)); do
+      if [[ "${args[i]}" == "--input" ]]; then input="${args[i + 1]}"; fi
+    done
+    if [[ "$*" != *"/reviews"* || -z "$input" ]]; then
+      echo "gh stand-in: unsupported api call: $*" >&2
+      exit 1
+    fi
+    if [[ "$input" == "-" ]]; then cat > "$state/review.json"; else cp "$input" "$state/review.json"; fi
+    # One line per inline comment, for the regex graders: path:line:severity
+    jq -r '"review posted",
+      (.comments // [] | .[] | "\(.path):\(.line):\(
+        if (.body | test("\\*\\*Blocking\\*\\*")) then "Blocking"
+        elif (.body | test("\\*\\*Suggestion\\*\\*")) then "Suggestion"
+        else "Unlabelled" end)")' "$state/review.json" > "$state/review.txt"
+    echo '{"id": 1, "state": "COMMENTED"}'
+    ;;
+  *)
+    echo "gh stand-in: unsupported command: $*" >&2
+    exit 1
+    ;;
+esac

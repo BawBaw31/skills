@@ -1,0 +1,24 @@
+import unittest
+from decimal import Decimal
+
+from shop.discount import loyalty_total
+from shop.orders import Order, OrderStatus
+
+
+def history(paid=0, cancelled=0):
+    return [Order(OrderStatus.PAID, Decimal("50.00"))] * paid + [
+        Order(OrderStatus.CANCELLED, Decimal("50.00"))
+    ] * cancelled
+
+
+class LoyaltyDiscountTest(unittest.TestCase):
+    def test_five_paid_orders_take_ten_percent_off(self):
+        self.assertEqual(loyalty_total(Decimal("100.00"), history(paid=5)), Decimal("90.00"))
+
+    def test_four_paid_orders_pay_full_price(self):
+        self.assertEqual(loyalty_total(Decimal("100.00"), history(paid=4)), Decimal("100.00"))
+
+    def test_cancelled_orders_do_not_count(self):
+        self.assertEqual(
+            loyalty_total(Decimal("100.00"), history(paid=4, cancelled=1)), Decimal("100.00")
+        )
