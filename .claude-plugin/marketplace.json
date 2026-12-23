@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "baw",
-      "source": "./",
+      "source": "./plugins/baw",
       "description": "Story → test-first PR → independent review, for any GitHub repository."
     }
   ]
