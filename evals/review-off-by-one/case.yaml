@@ -1,6 +1,7 @@
 schema_version: "1.1"
 name: review-off-by-one
 tags: [reviewer]
+plugins: ["../../plugins/baw"]
 runs: 3
 context:
   scaffold_script: scaffold.sh

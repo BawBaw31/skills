@@ -19,7 +19,7 @@ Skills and agents are namespaced under the plugin: `/baw:feature`.
 marketplaces are off by default, and every commit on `main` is a new version. Without it, run
 `/plugin update baw@baw` to update.
 
-To work on the plugin from a clone: `claude --plugin-dir <path-to-clone>`.
+To work on the plugin from a clone: `claude --plugin-dir <path-to-clone>/plugins/baw`.
 
 ## Skills
 
@@ -32,21 +32,22 @@ To work on the plugin from a clone: `claude --plugin-dir <path-to-clone>`.
 ```
 
 1. **Story** (in the session): gathers context, asks the business rules one question at a time, drafts a story with
-   Given/When/Then examples ([format](skills/feature/story.md)), publishes it as an issue after your approval.
+   Given/When/Then examples ([format](plugins/baw/skills/feature/story.md)), publishes it as an issue after your approval.
 2. **Implement** (agent `feature-implementer`, own worktree): red → green tests at the cheapest level, small
-   Conventional Commits, draft PR with its proofs ([format](skills/feature/pr.md)).
+   Conventional Commits, draft PR with its proofs ([format](plugins/baw/skills/feature/pr.md)).
 3. **Review** (agent `feature-reviewer`, fresh context): story coverage, bugs, repository rules, posted as inline PR
    comments; one fix round by the implementer. You merge.
 
 Works on any GitHub or GitHub Enterprise repository. Project specifics (host, label, test commands, project board,
 conventions) live in a per-repository config, created with you on first use: see
-[`skills/feature/config.md`](skills/feature/config.md).
+[`plugins/baw/skills/feature/config.md`](plugins/baw/skills/feature/config.md).
 
 Needs `gh` authenticated on the repository's host (`project` scope if you use a board).
 
 ## Evals
 
-`evals/` tests the `feature-reviewer` agent with `claude plugin eval`. Each case hands it the same story and a PR whose
+`evals/` tests the `feature-reviewer` agent with `claude plugin eval`. It sits outside `plugins/baw/`, so it is not
+installed with the plugin; each case loads the plugin with `plugins: ["../../plugins/baw"]`. Each case hands it the same story and a PR whose
 tests all pass: a correct one, and four with a seeded defect (an off-by-one on the threshold, cancelled orders counted,
 a missing cap, rule labels in test names). A case passes when the reviewer posts a review whose inline comment lands
 on the defect as **Blocking**, or posts no Blocking comment on the correct PR, and an LLM judge agrees it named the
@@ -65,4 +66,4 @@ the reviewer to call it by its path: the eval does not let a case change `PATH`.
 the eval sandbox, so a stray call fails without reaching GitHub.
 
 To add a case: a PR variant under `evals/fixture/prs/<variant>/` (only the files it changes), and a
-`evals/review-<case>/` with a `scaffold.sh` calling the fixture's with that variant and a `case.yaml` with its graders.
+`evals/review-<case>/` with a `scaffold.sh` calling the fixture's with that variant and a `case.yaml` with its graders and the same `plugins` line.
