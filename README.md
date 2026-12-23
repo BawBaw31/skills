@@ -43,3 +43,26 @@ conventions) live in a per-repository config, created with you on first use: see
 [`skills/feature/config.md`](skills/feature/config.md).
 
 Needs `gh` authenticated on the repository's host (`project` scope if you use a board).
+
+## Evals
+
+`evals/` tests the `feature-reviewer` agent with `claude plugin eval`. Each case hands it the same story and a PR whose
+tests all pass: a correct one, and four with a seeded defect (an off-by-one on the threshold, cancelled orders counted,
+a missing cap, rule labels in test names). A case passes when the reviewer posts a review whose inline comment lands
+on the defect as **Blocking**, or posts no Blocking comment on the correct PR, and an LLM judge agrees it named the
+defect.
+
+```
+claude plugin eval . --scaffold --allow-tools Bash --no-publish --ablation none
+```
+
+About $0.16 and 30 s a run; 5 cases × 3 runs by default (`--runs 1` for a quick check, `--case review-clean` for one).
+
+The fixture is in `evals/fixture/`: the base project, the story, one folder per PR variant under `prs/`, and the
+`scaffold.sh` that builds each case's repository. GitHub is a stand-in (`fixture/gh`) that serves the story and the
+diff, and writes the posted review to `.eval/review.txt` (`path:line:severity`) for the graders. The case prompt tells
+the reviewer to call it by its path: the eval does not let a case change `PATH`. The real `gh` is not authenticated in
+the eval sandbox, so a stray call fails without reaching GitHub.
+
+To add a case: a PR variant under `evals/fixture/prs/<variant>/` (only the files it changes), and a
+`evals/review-<case>/` with a `scaffold.sh` calling the fixture's with that variant and a `case.yaml` with its graders.

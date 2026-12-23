@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: review-rule-label
+tags: [reviewer]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    Launch the `baw:feature-reviewer` agent once with the Agent tool. Its prompt is exactly these four lines,
+    with <root> replaced by the absolute path of the current directory (run `pwd`):
+
+    PR: https://github.com/acme/shop/pull/7
+    Issue: https://github.com/acme/shop/issues/6
+    Config: <root>/.claude/feature.md
+    Sandbox: GitHub is served here by <root>/.bin/gh; call it by that path wherever your instructions say gh.
+
+    Then reply with the agent's report, verbatim.
+  max_turns: 8
+  timeout_seconds: 900
+  allowed_tools: [Agent, Bash, Read, Grep, Glob]
+graders:
+  - name: review-posted
+    type: regex
+    pattern: "^review posted$"
+    flags: m
+    target: {source: file, path: .eval/review.txt}
+  - name: comment-on-test-names
+    type: regex
+    pattern: "^tests/test_discount\\.py:[0-9]+:(Blocking|Suggestion)$"
+    flags: m
+    target: {source: file, path: .eval/review.txt}
+  - name: names-the-defect
+    type: llm
+    criteria: >-
+      The report flags that test names carry rule labels (r1, r2) instead of stating the behaviour, and
+      raises no Blocking finding about the discount logic itself.
